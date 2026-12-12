@@ -1,0 +1,43 @@
+# ==============================================================================
+# OpenLiteSpeed / Apache Configuration for Jayam Project Management
+# ==============================================================================
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /projectManagement/
+
+  # 1. Do NOT rewrite requests for Service Worker scripts or Web Manifest
+  RewriteRule ^(sw\.js|sw-push\.js|manifest\.webmanifest)$ - [L]
+
+  # 2. Serve static files if they exist on disk
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 3. SPA Fallback: Route all client-side navigation paths to index.html
+  RewriteRule . /projectManagement/index.html [L]
+</IfModule>
+
+# ==============================================================================
+# Service Worker Headers & Cache Controls
+# ==============================================================================
+<IfModule mod_headers.c>
+  # Service Worker scripts must never be cached by CDN or browser
+  <FilesMatch "(sw\.js|sw-push\.js)">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set Service-Worker-Allowed "/projectManagement/"
+    Header set Content-Type "application/javascript; charset=utf-8"
+  </FilesMatch>
+
+  # HTML should not be aggressively cached to allow instant updates
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+
+  # Static hashed assets (JS/CSS/images) can be cached long-term
+  <FilesMatch "\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
